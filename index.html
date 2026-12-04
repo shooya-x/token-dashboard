@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Token Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F6F1E7;
+    --surface: #FBF8F1;
+    --ink: #111111;
+    --yellow: #FFD60A;
+    --blue: #2F6BFF;
+    --green: #2EC764;
+    --red: #FF3B30;
+    --purple: #8B7CF6;
+    --muted: #6B6B6B;
+
+    --border: 3px solid var(--ink);
+    --radius: 12px;
+    --shadow-sm: 3px 3px 0 var(--ink);
+    --shadow-md: 5px 5px 0 var(--ink);
+    --shadow-lg: 8px 8px 0 var(--ink);
+
+    --font-display: "Archivo Black", "Anton", system-ui, sans-serif;
+    --font-body: "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  body {
+    margin: 0;
+    padding: 24px 20px 56px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 14px/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  /* hero */
+  .hero {
+    background: var(--ink);
+    color: #fff;
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 26px 28px;
+    margin-bottom: 16px;
+  }
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(32px, 5vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .sub { margin: 12px 0 0; color: #E8E2D5; font-size: 13px; }
+  .sub code {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: .95em;
+    padding: 1px 6px;
+    color: var(--ink);
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+  }
+
+  /* toolbar */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .ranges { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .seg {
+    display: inline-flex; overflow: hidden;
+    background: var(--surface); border: var(--border); border-radius: 8px; box-shadow: var(--shadow-sm);
+  }
+  .seg button {
+    appearance: none; border: 0; border-right: 2px solid var(--ink);
+    background: transparent; color: var(--ink);
+    font: 600 14px/1 var(--font-body);
+    min-height: 44px; padding: 0 16px; cursor: pointer;
+    transition: background-color .12s ease-out, color .12s ease-out;
+  }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { background: var(--yellow); }
+  .seg button[aria-pressed="true"] { background: var(--red); color: #fff; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 0 18px;
+    border: var(--border); border-radius: 8px; box-shadow: var(--shadow-sm);
+    background: var(--surface); color: var(--ink);
+    font: 600 14px/1 var(--font-body); cursor: pointer;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-md); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+  .btn svg { width: 16px; height: 16px; }
+  :where(button, a):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .seg button:focus-visible { outline-offset: -6px; }
+
+  /* KPI */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0 0 24px; }
+  .kpi {
+    background: var(--surface); border: var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-md); padding: 16px 18px; min-width: 0;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .kpi:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+  .kpi--yellow { background: var(--yellow); }
+  .kpi--blue { background: var(--blue); color: #fff; }
+  .kpi--green { background: var(--green); }
+  .kpi--red { background: var(--red); color: #fff; }
+  .kpi dt { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .kpi dd {
+    margin: 10px 0 0; font-family: var(--font-display); font-weight: 400;
+    font-size: 40px; line-height: 1; letter-spacing: -0.02em;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .kpi dd small {
+    display: block; margin-top: 8px; font-family: var(--font-body); font-weight: 500;
+    font-size: 12px; line-height: 1.35; letter-spacing: 0; white-space: normal;
+  }
+
+  /* table */
+  .card {
+    background: var(--surface); border: var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow-md); overflow: hidden;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  caption {
+    text-align: left; padding: 14px 16px; background: var(--surface);
+    border-bottom: var(--border);
+    font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink);
+  }
+  thead th {
+    position: sticky; top: 0; z-index: 1; background: var(--yellow); color: var(--ink);
+    border-bottom: var(--border);
+    font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    padding: 12px 14px; text-align: right; white-space: nowrap;
+  }
+  thead th:first-child, tbody td:first-child, tfoot td:first-child,
+  thead th:nth-child(2), tbody td:nth-child(2), tfoot td:nth-child(2) { text-align: left; width: 1%; }
+  tbody td, tfoot td { padding: 12px 14px; border-bottom: 2px solid var(--ink); white-space: nowrap; text-align: right; }
+  tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+  tbody tr:hover td { background: #FFF4BE; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 500; font-size: 13px; }
+  .prov { display: block; font-weight: 700; font-size: 13px; line-height: 1.2; }
+  .models { display: block; max-width: 240px; white-space: normal; overflow-wrap: anywhere; font-size: 12px; line-height: 1.35; color: var(--muted); }
+  th.col-name, td.col-name { text-align: left; }
+  .share { display: flex; align-items: center; gap: 8px; }
+  .share .bar {
+    flex: none; width: 88px; height: 10px;
+    border: 2px solid var(--ink); border-radius: 999px;
+    background: var(--surface); overflow: hidden;
+  }
+  .share .bar i { display: block; height: 100%; background: var(--blue); transition: width .4s ease-out; }
+  .share .pct { font-size: 11px; font-weight: 600; min-width: 2.8em; color: var(--ink); }
+  tfoot td { background: var(--ink); color: #fff; font-weight: 700; border-bottom: 0; border-top: var(--border); }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+  .note { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
+  .status { font-size: 13px; color: var(--muted); }
+  .alert {
+    display: none; margin-top: 16px; padding: 12px 16px;
+    border: var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md);
+    background: #FFE3DF; color: #A3180F; font-size: 13px; font-weight: 500;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .alert.on { display: block; }
+  .alert:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+  [aria-busy="true"] .table-scroll { opacity: .55; transition: opacity .2s ease; }
+
+  @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) {
+    body { padding: 14px 12px 40px; }
+    .hero { padding: 20px; }
+    .hide-sm { display: none; }
+    .kpis { gap: 10px; }
+    .kpi { padding: 14px; }
+    .kpi dd { font-size: 30px; }
+    .toolbar { gap: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1 class="title">Pemakaian model per provider</h1>
+    <p class="sub">Sumber <code>opencode stats</code> · hanya trafik yang lewat OpenCode</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="seg" id="range" role="group" aria-label="Rentang waktu">
+      <button type="button" data-days="1" aria-pressed="false">Hari ini</button>
+      <button type="button" data-days="7" aria-pressed="true">7 hari</button>
+      <button type="button" data-days="30" aria-pressed="false">30 hari</button>
+      <button type="button" data-days="all" aria-pressed="false">Semua</button>
+    </div>
+    <button type="button" class="btn" id="refresh" aria-label="Muat ulang data">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+      </svg>
+      <span>Muat ulang</span>
+    </button>
+  </div>
+
+  <dl class="kpis">
+    <div class="kpi kpi--yellow"><dt>Total token</dt><dd id="kpi-tokens">—<small>input + output</small></dd></div>
+    <div class="kpi kpi--blue"><dt>Step</dt><dd id="kpi-steps">—<small id="kpi-span">rentang —</small></dd></div>
+    <div class="kpi kpi--green"><dt>Provider aktif</dt><dd id="kpi-providers">—<small>dalam rentang</small></dd></div>
+    <div class="kpi kpi--red"><dt>Paling banyak</dt><dd id="kpi-top">—<small>berdasarkan token</small></dd></div>
+  </dl>
+
+  <section class="card" id="panel" aria-busy="true">
+    <div class="table-scroll">
+      <table>
+        <caption>Token dan step per provider</caption>
+        <thead>
+          <tr>
+            <th scope="col">Provider</th>
+            <th scope="col">Porsi</th>
+            <th scope="col" class="col-name">Model</th>
+            <th scope="col">Step</th>
+            <th scope="col">Input</th>
+            <th scope="col">Output</th>
+            <th scope="col" class="hide-sm">Reasoning</th>
+            <th scope="col" class="hide-sm">Cache read</th>
+            <th scope="col" class="hide-sm">Cache write</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+        <tfoot id="foot"></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <p class="note" role="status" aria-live="polite" id="status">memuat…</p>
+  <div class="alert" id="err" role="alert"></div>
+</div>
+
+<script>
+  const fmt = (n) => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + "m"
+    : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n);
+  const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+  const $ = (id) => document.getElementById(id);
+
+  function row(x, total, isFoot) {
+    const pct = total ? Math.round((x.input + x.output) / total * 100) : 0;
+    const name = '<span class="prov">' + (isFoot ? "Total" : x.provider) + "</span>";
+    const share = isFoot ? ""
+      : '<div class="share"><span class="bar"><i style="width:' + pct + '%"></i></span>'
+        + '<span class="pct">' + pct + "%</span></div>";
+    return "<tr>"
+      + "<td>" + name + "</td>"
+      + "<td>" + share + "</td>"
+      + '<td class="col-name">' + (isFoot ? "—" : '<span class="models">' + x.modelNames.join(", ") + "</span>") + "</td>"
+      + '<td class="num">' + fmt(x.steps) + "</td>"
+      + '<td class="num">' + fmt(x.input) + "</td>"
+      + '<td class="num">' + fmt(x.output) + "</td>"
+      + '<td class="num hide-sm">' + fmt(x.reasoning) + "</td>"
+      + '<td class="num hide-sm">' + fmt(x.cacheRead) + "</td>"
+      + '<td class="num hide-sm">' + fmt(x.cacheWrite) + "</td>"
+      + "</tr>";
+  }
+
+  let days = "7";
+  let busy = false;
+
+  async function load() {
+    if (busy) return;
+    busy = true;
+    $("panel").setAttribute("aria-busy", "true");
+    $("err").classList.remove("on");
+    try {
+      const res = await fetch("/api/stats?days=" + days, { cache: "no-store" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "HTTP " + res.status);
+      const total = data.total.input + data.total.output;
+      const top = data.providers[0];
+
+      $("kpi-tokens").innerHTML = fmt(total) + "<small>input + output</small>";
+      $("kpi-steps").innerHTML = fmt(data.total.steps) + '<small id="kpi-span">' + day(data.from) + " – " + day(data.to) + "</small>";
+      $("kpi-providers").innerHTML = data.providers.length + "<small>dalam rentang</small>";
+      $("kpi-top").innerHTML = (top ? top.provider : "—") + "<small>" + (top ? fmt(top.input + top.output) + " token" : "belum ada data") + "</small>";
+
+      $("rows").innerHTML = data.providers.length
+        ? data.providers.map((x) => row(x, total, false)).join("")
+        : '<tr><td colspan="9" class="empty">Belum ada pemakaian pada rentang ini.</td></tr>';
+      $("foot").innerHTML = data.providers.length ? row(data.total, total, true) : "";
+
+      document.querySelectorAll("#range button").forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.days === days)));
+      $("status").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID") + " · auto-refresh 30 detik";
+    } catch (e) {
+      $("err").textContent = "Gagal memuat data: " + e.message + " — pastikan server masih jalan (node server.mjs).";
+      $("err").classList.add("on");
+      $("status").textContent = "";
+    } finally {
+      $("panel").setAttribute("aria-busy", "false");
+      busy = false;
+    }
+  }
+
+  $("range").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.dataset.days === days) return;
+    days = b.dataset.days;
+    load();
+  });
+  $("refresh").addEventListener("click", load);
+  load();
+  setInterval(load, 30_000);
+</script>
+</body>
+</html>

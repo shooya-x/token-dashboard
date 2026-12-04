@@ -1,0 +1,14 @@
+{
+  "name": "token-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard lokal pemakaian token per provider dari OpenCode",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.mjs"
+  }
+}
